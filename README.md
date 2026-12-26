@@ -465,3 +465,27 @@ Open **http://localhost:8080** (user: `airflow`, pass: `airflow`), enable the `n
 ## License
 
 This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
+
+## Snowflake extension (executed 2026-12-26)
+
+The same dbt project has a Snowflake prod target alongside the DuckDB dev
+target: staged Parquet `COPY INTO` bronze, SQL silver with the same seven
+cleaning rules as the PySpark job, unchanged staging/gold models, an
+incremental daily-revenue mart (merge + `pickup_date` clustering on
+Snowflake), a zone-dimension snapshot, and source freshness checks.
+
+- Executed on a Snowflake Enterprise trial (AWS us-east-1), key-pair auth:
+  bronze **5,972,150** rows, silver **5,443,386** rows, silver revenue
+  **$149,135,136.96**, reconciling exactly with the DuckDB/PySpark run.
+- dbt prod: seed 265 zones; `dbt build` twice, **PASS=39 WARN=0 ERROR=0**
+  each (7 models, 1 seed, 1 snapshot, 30 data tests); snapshot 265 rows;
+  source freshness PASS; incremental mart 1,405 grain rows stable across
+  reruns with 0 duplicate grain.
+- Gold: mart_trips_agg (Jan-Feb pickup window) 5,443,368 trips /
+  $149,134,649.76; incremental mart (all silver) 5,443,386 trips /
+  $149,135,136.96. Difference is 18 trips outside the pickup window.
+- Cost controls: X-Small warehouse, 60s auto-suspend, 20-credit monthly
+  resource monitor (0.04 credits used for the full run),
+  loader/transformer/analyst roles.
+- Full evidence: `docs/snowflake-execution-evidence.md`. Setup/load SQL in
+  `snowflake/`, architecture and runbook in `docs/`.

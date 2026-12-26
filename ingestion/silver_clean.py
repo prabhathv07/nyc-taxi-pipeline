@@ -80,7 +80,7 @@ def load_into_duckdb():
     con.execute("CREATE SCHEMA IF NOT EXISTS silver;")
     con.execute(f"""
         CREATE OR REPLACE TABLE silver.yellow_trips AS
-        SELECT * FROM read_parquet('{SILVER_DIR}/yellow_trips_clean/**/*.parquet',
+        SELECT *, current_timestamp AS _loaded_at FROM read_parquet('{SILVER_DIR}/yellow_trips_clean/**/*.parquet',
                                    hive_partitioning=true);
     """)
     n = con.execute("SELECT COUNT(*) FROM silver.yellow_trips").fetchone()[0]

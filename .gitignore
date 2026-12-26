@@ -26,3 +26,7 @@ derby.log
 
 # editor / tooling
 .claude/
+.snowflake/
+dbt_project/profiles.yml
+.env
+*.p8

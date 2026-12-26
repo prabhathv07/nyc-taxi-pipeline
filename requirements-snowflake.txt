@@ -1,0 +1,3 @@
+# Snowflake target. Pin adapter to dbt-core 1.11 line used by this project.
+dbt-snowflake==1.11.*
+snowflake-connector-python

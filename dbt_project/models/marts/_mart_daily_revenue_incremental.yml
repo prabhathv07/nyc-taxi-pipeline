@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: mart_daily_revenue_incremental
+    description: >
+      Incremental daily revenue by borough and payment method. Merge strategy
+      and pickup_date clustering on Snowflake, delete+insert on DuckDB dev.
+      Grain: one row per pickup_date, borough, payment_method.
+    columns:
+      - name: pickup_date
+        tests: [not_null]
+      - name: borough
+        tests: [not_null]
+      - name: payment_method
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Credit card', 'Cash', 'No charge', 'Dispute', 'Unknown', 'Voided trip', 'Other']
+      - name: trips
+        tests: [not_null]
+      - name: revenue
+        tests: [not_null]
