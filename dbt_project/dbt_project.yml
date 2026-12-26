@@ -7,6 +7,7 @@ model-paths: ["models"]
 seed-paths: ["seeds"]
 macro-paths: ["macros"]
 test-paths: ["tests"]
+snapshot-paths: ["snapshots"]
 
 target-path: "target"
 clean-targets: ["target", "dbt_packages"]
@@ -17,6 +18,11 @@ models:
       +materialized: view
     marts:
       +materialized: table
+      # mart_daily_revenue_incremental overrides this to incremental in-model.
+
+snapshots:
+  nyc_taxi:
+    +target_schema: snapshots
 
 seeds:
   nyc_taxi:

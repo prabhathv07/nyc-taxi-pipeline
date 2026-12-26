@@ -2,13 +2,23 @@ version: 2
 
 sources:
   - name: silver
-    description: "Cleaned trips from the PySpark silver job."
+    description: "Cleaned trips. DuckDB locally, Snowflake SILVER schema in prod."
+    # Adapter-aware: DuckDB has no database qualifier in the local flow,
+    # Snowflake resolves NYC_TAXI.SILVER. Override with env vars if renamed.
+    database: "{{ env_var('SNOWFLAKE_DATABASE', 'NYC_TAXI') if target.type == 'snowflake' else target.database }}"
     schema: silver
     tables:
       - name: yellow_trips
         description: "Cleaned yellow-taxi trips - bad fares, zero-distance, and bad-timestamp rows removed."
+        # Freshness only meaningful where _loaded_at is populated by the load.
+        loaded_at_field: _loaded_at
+        freshness:
+          warn_after: {count: 35, period: day}
+          error_after: {count: 45, period: day}
         columns:
           - name: fare_amount
             description: "Metered fare in USD (> 0 after cleaning)."
           - name: payment_type
             description: "TLC payment code 1-6."
+          - name: _loaded_at
+            description: "Load timestamp, used by source freshness."
