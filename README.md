@@ -489,3 +489,29 @@ Snowflake), a zone-dimension snapshot, and source freshness checks.
   loader/transformer/analyst roles.
 - Full evidence: `docs/snowflake-execution-evidence.md`. Setup/load SQL in
   `snowflake/`, architecture and runbook in `docs/`.
+
+## Streaming extension — Kafka, Flink, Spark Structured Streaming
+
+A streaming layer over the same trips, in [`streaming/`](streaming/README.md):
+historical TLC records are replayed as versioned JSON events to Kafka
+(idempotent producer, key = pickup zone, deterministic `event_id`s), then two
+independent consumer groups read the same topic — **Apache Flink** computes
+15-minute event-time pickup-zone demand/revenue windows with a
+bounded-out-of-orderness watermark, and **Spark Structured Streaming** runs
+micro-batch data-quality/reconciliation using the same silver cleaning rules
+as the batch pipeline, with watermarking, deduplication, and checkpointing.
+Delivery is at-least-once with deduplication; no exactly-once or production
+streaming claim is made. The batch/Snowflake numbers above are unchanged.
+
+Offline check (no Kafka/Flink/Spark install needed): 13 pure-Python unit
+tests plus a smoke run over a 10-event fixture containing a duplicate, a
+late event, and a negative fare.
+
+```bash
+python -m unittest discover -s tests -v
+python -m streaming.smoke
+docker compose -f streaming/docker-compose.yml up -d   # local Kafka
+```
+
+Full design, run commands, semantics, and limitations:
+[`streaming/README.md`](streaming/README.md).
