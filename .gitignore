@@ -30,3 +30,7 @@ derby.log
 dbt_project/profiles.yml
 .env
 *.p8
+
+# streaming runtime artifacts
+streaming/checkpoints/
+streaming/output/
