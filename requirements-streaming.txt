@@ -1,0 +1,6 @@
+# Optional streaming dependencies. Unit tests and the offline smoke run
+# need none of these; install only for the job you are running.
+confluent-kafka>=2.5        # producer.py
+apache-flink>=1.20,<1.21    # flink_job.py (PyFlink)
+# pyspark==3.5.3 is already in requirements.txt; the Kafka connector jar is
+# fetched by spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3
